@@ -111,16 +111,19 @@ let breakInput=document.getElementById("break");
 
 let sound=document.getElementById("sound");
 
-let interval;
+let interval=null;
 let isWorkout=true;
+let isPaused=false;
 
-let timeLeft=30;
+let timeLeft=parseInt(workInput.value);
 
-function startTimer(){
+timer.innerText=timeLeft;
 
-if(interval) return;
+function runTimer(){
 
 interval=setInterval(()=>{
+
+if(isPaused) return;
 
 timeLeft--;
 
@@ -128,11 +131,20 @@ timer.innerText=timeLeft;
 
 if(timeLeft<=0){
 
+clearInterval(interval);
+interval=null;
+
+isPaused=true;
+
+sound.currentTime=0;
 sound.play();
+
+sound.onended=()=>{
 
 if(isWorkout){
 
 isWorkout=false;
+
 statusText.innerText="BREAK";
 statusText.style.color="#00b0ff";
 
@@ -141,6 +153,7 @@ timeLeft=parseInt(breakInput.value);
 }else{
 
 isWorkout=true;
+
 statusText.innerText="WORKOUT";
 statusText.style.color="#00ff99";
 
@@ -148,9 +161,25 @@ timeLeft=parseInt(workInput.value);
 
 }
 
+timer.innerText=timeLeft;
+
+isPaused=false;
+
+runTimer();
+
+};
+
 }
 
 },1000);
+
+}
+
+function startTimer(){
+
+if(interval) return;
+
+runTimer();
 
 }
 
@@ -167,6 +196,7 @@ clearInterval(interval);
 interval=null;
 
 isWorkout=true;
+isPaused=false;
 
 timeLeft=parseInt(workInput.value);
 
@@ -178,6 +208,5 @@ statusText.style.color="#00ff99";
 }
 
 </script>
-
 </body>
 </html>
