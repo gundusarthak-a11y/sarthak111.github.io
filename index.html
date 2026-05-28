@@ -1,0 +1,195 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HIIT Timer</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #111827, #1f2937);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      width: 350px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #38bdf8;
+    }
+
+    .timer {
+      font-size: 70px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    .status {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #facc15;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    .start {
+      background: #22c55e;
+      color: white;
+    }
+
+    .pause {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .reset {
+      background: #ef4444;
+      color: white;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>HIIT Timer</h1>
+
+    <div class="status" id="status">Ready</div>
+    <div class="timer" id="timer">00:00</div>
+
+    <div class="controls">
+      <input type="number" id="workTime" placeholder="Workout Time (seconds)" value="30">
+      <input type="number" id="breakTime" placeholder="Break Time (seconds)" value="15">
+      <input type="number" id="rounds" placeholder="Rounds" value="5">
+    </div>
+
+    <button class="start" onclick="startTimer()">Start</button>
+    <button class="pause" onclick="pauseTimer()">Pause</button>
+    <button class="reset" onclick="resetTimer()">Reset</button>
+  </div>
+
+  <script>
+    let timer;
+    let timeLeft = 0;
+    let isWorkout = true;
+    let currentRound = 1;
+    let totalRounds = 0;
+    let running = false;
+
+    function updateDisplay() {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+
+      document.getElementById("timer").innerText =
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+      document.getElementById("status").innerText =
+        isWorkout
+          ? `Workout - Round ${currentRound}/${totalRounds}`
+          : `Break - Round ${currentRound}/${totalRounds}`;
+    }
+
+    function startTimer() {
+      if (running) return;
+
+      const work = parseInt(document.getElementById("workTime").value);
+      const rest = parseInt(document.getElementById("breakTime").value);
+      totalRounds = parseInt(document.getElementById("rounds").value);
+
+      if (timeLeft === 0) {
+        timeLeft = work;
+        isWorkout = true;
+        currentRound = 1;
+      }
+
+      running = true;
+
+      timer = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+
+          if (isWorkout) {
+            isWorkout = false;
+            timeLeft = rest;
+          } else {
+            if (currentRound >= totalRounds) {
+              clearInterval(timer);
+              running = false;
+              document.getElementById("status").innerText = "Workout Complete!";
+              document.getElementById("timer").innerText = "Done";
+              return;
+            }
+
+            currentRound++;
+            isWorkout = true;
+            timeLeft = work;
+          }
+        }
+      }, 1000);
+
+      updateDisplay();
+    }
+
+    function pauseTimer() {
+      clearInterval(timer);
+      running = false;
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      running = false;
+      timeLeft = 0;
+      isWorkout = true;
+      currentRound = 1;
+
+      document.getElementById("timer").innerText = "00:00";
+      document.getElementById("status").innerText = "Ready";
+    }
+  </script>
+
+</body>
+</html>
+```
